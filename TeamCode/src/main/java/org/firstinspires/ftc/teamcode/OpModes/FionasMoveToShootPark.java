@@ -27,29 +27,42 @@ public class FionasMoveToShootPark extends OpMode
 
     DcMotor shooter;
     double shootSpeed =60;
+
+    double collectorSpeed = -60;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // add this
     // our poses
     /*p.of(x, y, heading);
 So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 degrees. */
-    private final Pose start = poseFactory.of(100, 9, 90);
+    private final Pose start = poseFactory.of(65, 9, 90);
 
-    private final Pose point1 = poseFactory.of(100, 34, 90);
-    private final Pose point2 = poseFactory.of(150, 16, 90);
-    private final Pose point3 = poseFactory.of(150, 26, 90);
+    private final Pose shootPoint = poseFactory.of(65
+            , 34, 90);
+    private final Pose collectStartPoint = poseFactory.of(12, 29, 270);
+    private final Pose collectEndPoint = poseFactory.of(12, 12, 270);
+    private final Pose parkPointStart = poseFactory.of(140, 14, 90);
+    private final Pose parkPointEnd = poseFactory.of(140, 35, 90);
 
 
-    public Path path1() {
-        return line(start, point1).linear(start, point1);
+    public Path toShooter() {
+        return line(start, shootPoint).linear(start, shootPoint);
     }
 
-    public Path path2() {
-        return line(point1, point2).linear(point1, point2);
+    public Path toCollecting() {
+        return line(shootPoint, collectStartPoint).linear(shootPoint, collectStartPoint);
     }
 
-    public Path path3() {
-        return line(point2, point3).linear(point2, point3);
+    public Path fromCollecting() {
+        return line(collectStartPoint, collectEndPoint).linear(collectStartPoint, collectEndPoint);
     }
-
+    public Path fromCollectToShoot() {
+        return line(collectEndPoint, shootPoint).linear(collectEndPoint, shootPoint);
+    }
+    public Path toParkStart() {
+        return line(shootPoint, parkPointStart).linear(shootPoint, parkPointStart);
+    }
+    public Path toParkEnd() {
+        return line(parkPointStart, parkPointEnd).linear(parkPointStart, parkPointEnd);
+    }
 
     public Command startShoot()
     {
@@ -66,14 +79,36 @@ So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 
 
 
     }
+
+    public Command startCollector()
+    {
+        return sequential( instant(() -> {shooter.setPower(collectorSpeed);}));
+    }
+    public Command stopCollector()
+    {
+        return sequential( instant(() -> {shooter.setPower(0);}));
+
+    }
+
+
+
+
     private Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
+                follow(follower, toShooter()),
                 shoot(),
                 stopShoot(),
-                follow(follower, path2())
-               // follow(follower, path3())
-               //follow(follower, path3())
+                follow(follower, toCollecting()),
+                startCollector(),
+                follow(follower, fromCollecting()),
+                stopCollector(),
+                follow(follower, fromCollectToShoot()),
+                shoot(),
+                stopShoot(),
+                follow(follower, toParkStart()),
+                follow(follower, toParkEnd())
+
+
 
         );
     }
