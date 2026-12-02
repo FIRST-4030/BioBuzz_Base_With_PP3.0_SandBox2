@@ -33,14 +33,12 @@ public class FionasMoveToShootPark extends OpMode
     // our poses
     /*p.of(x, y, heading);
 So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 degrees. */
-    private final Pose start = poseFactory.of(65, 9, 90);
-
-    private final Pose shootPoint = poseFactory.of(65
-            , 34, 90);
+    private final Pose start = poseFactory.of(55, 9, 90);
+    private final Pose shootPoint = poseFactory.of(55, 30, 90);
     private final Pose collectStartPoint = poseFactory.of(12, 29, 270);
     private final Pose collectEndPoint = poseFactory.of(12, 12, 270);
-    private final Pose parkPointStart = poseFactory.of(140, 14, 90);
-    private final Pose parkPointEnd = poseFactory.of(140, 35, 90);
+    private final Pose parkPointStart = poseFactory.of(12, 70, 90);
+    private final Pose parkPointEnd = poseFactory.of(12, 90, 90);
 
 
     public Path toShooter() {
