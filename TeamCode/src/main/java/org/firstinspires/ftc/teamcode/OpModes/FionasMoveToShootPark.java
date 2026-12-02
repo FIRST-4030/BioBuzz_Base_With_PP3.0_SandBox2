@@ -27,18 +27,19 @@ public class FionasMoveToShootPark extends OpMode
 
     DcMotor shooter;
     double shootSpeed =60;
-
-    double collectorSpeed = -60;
+    double shootTime =3000;
+    double collectTime = 3000;
+    double collectSpeed = -60;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // add this
     // our poses
     /*p.of(x, y, heading);
 So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 degrees. */
     private final Pose start = poseFactory.of(55, 9, 90);
     private final Pose shootPoint = poseFactory.of(55, 30, 90);
-    private final Pose collectStartPoint = poseFactory.of(12, 29, 270);
-    private final Pose collectEndPoint = poseFactory.of(12, 12, 270);
-    private final Pose parkPointStart = poseFactory.of(12, 70, 90);
-    private final Pose parkPointEnd = poseFactory.of(12, 90, 90);
+    private final Pose collectStartPoint = poseFactory.of(9, 29, 270);
+    private final Pose collectEndPoint = poseFactory.of(9, 12, 270);
+    private final Pose parkPointStart = poseFactory.of(9, 70, 90);
+    private final Pose parkPointEnd = poseFactory.of(9, 90, 90);
 
 
     public Path toShooter() {
@@ -73,18 +74,24 @@ So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 
     }
     public Command shoot()
     {
-        return deadline(waitMs(3000), startShoot());
+        return deadline(waitMs(shootTime), startShoot());
 
 
     }
 
     public Command startCollector()
     {
-        return sequential( instant(() -> {shooter.setPower(collectorSpeed);}));
+        return sequential( instant(() -> {shooter.setPower(collectSpeed);}));
     }
     public Command stopCollector()
     {
         return sequential( instant(() -> {shooter.setPower(0);}));
+
+    }
+    public Command runCollector()
+    {
+        return deadline(waitMs(collectTime));
+
 
     }
 
@@ -99,6 +106,7 @@ So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 
                 follow(follower, toCollecting()),
                 startCollector(),
                 follow(follower, fromCollecting()),
+                runCollector(),
                 stopCollector(),
                 follow(follower, fromCollectToShoot()),
                 shoot(),
