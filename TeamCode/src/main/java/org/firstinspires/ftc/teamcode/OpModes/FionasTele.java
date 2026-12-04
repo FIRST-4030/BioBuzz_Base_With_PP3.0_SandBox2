@@ -29,11 +29,14 @@
 
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -60,15 +63,20 @@ public class FionasTele extends OpMode
 {
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
+    private DcMotor shooter;
     private DcMotor leftDrive = null;
     private DcMotor rightDrive = null;
     private ControlHub controlHub = null;
+    private Follower follower;
+    double shootSpeed =.2;
+    double collectSpeed = -0.2;
 
     /*
      * Code to run ONCE when the driver hits INIT
      */
     @Override
     public void init() {
+        shooter = hardwareMap.get(DcMotor .class, "shooter");
         Scheduler.reset();
     }
 
@@ -104,6 +112,30 @@ public class FionasTele extends OpMode
      */
     @Override
     public void stop() {
+    }
+
+    public void arcadeDrive(Gamepad gamepad) {
+        ManualDrive.driveOrHold(follower,
+                -gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
+    }
+
+    public void handleControls()
+    {
+        //else if statement used to prevent inteference with other functions
+        //shooter
+        if(gamepad1.rightTriggerWasPressed() ) {
+            shooter.setPower(shootSpeed);
+        } else if (gamepad1.rightTriggerWasReleased()) {
+            shooter.setPower(0);
+        }
+        //collector
+        if(gamepad1.leftTriggerWasPressed() ) {
+            shooter.setPower(collectSpeed);
+        } else if (gamepad1.leftTriggerWasReleased()) {
+            shooter.setPower(0);
+        }
+
+
     }
 
 }

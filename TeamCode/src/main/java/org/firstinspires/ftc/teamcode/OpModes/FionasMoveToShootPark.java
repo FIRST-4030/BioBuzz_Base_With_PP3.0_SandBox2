@@ -26,10 +26,10 @@ public class FionasMoveToShootPark extends OpMode
     private Follower follower; // Add this
 
     DcMotor shooter;
-    double shootSpeed =60;
+    double shootSpeed =.2;
     double shootTime =3000;
     double collectTime = 3000;
-    double collectSpeed = -60;
+    double collectSpeed = -0.2;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // add this
     // our poses
     /*p.of(x, y, heading);
