@@ -32,15 +32,16 @@ package org.firstinspires.ftc.teamcode.OpModes;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Blackboard;
+import org.firstinspires.ftc.teamcode.Chassis;
+import org.firstinspires.ftc.teamcode.Limelight;
 import org.firstinspires.ftc.teamcode.UtilOpModes.ControlHub;
 
 /*
@@ -57,16 +58,17 @@ import org.firstinspires.ftc.teamcode.UtilOpModes.ControlHub;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
 
-@TeleOp(name="Basic: Iterative OpMode", group="Iterative OpMode")
+@TeleOp(name="FionasTele")
 
 public class FionasTele extends OpMode
 {
     // Declare OpMode members.
+    public IMU imu;
+    public Chassis chassis;
+    public Limelight limelight;
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor shooter;
-    private DcMotor leftDrive = null;
-    private DcMotor rightDrive = null;
-    private ControlHub controlHub = null;
+    private ControlHub controlHub;
     private Follower follower;
     double shootSpeed =.2;
     double collectSpeed = -0.2;
@@ -77,6 +79,11 @@ public class FionasTele extends OpMode
     @Override
     public void init() {
         shooter = hardwareMap.get(DcMotor .class, "shooter");
+        controlHub = new ControlHub(hardwareMap);
+        imu = hardwareMap.get(IMU.class, "imu");
+        chassis = new Chassis(hardwareMap);
+        limelight = new Limelight(hardwareMap);
+        follower = controlHub.createRobotSpecificFollower();
         Scheduler.reset();
     }
 
@@ -104,6 +111,8 @@ public class FionasTele extends OpMode
      */
     @Override
     public void loop() {
+        handleControls();
+        arcadeDrive(gamepad1);
         Scheduler.execute();
     }
 
