@@ -29,6 +29,9 @@
 
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.infinite;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
@@ -85,6 +88,7 @@ public class FionasTele extends OpMode
         limelight = new Limelight(hardwareMap);
         follower = controlHub.createRobotSpecificFollower();
         Scheduler.reset();
+        schedule(infinite(follower::update));
     }
 
     /*
@@ -137,12 +141,29 @@ public class FionasTele extends OpMode
         } else if (gamepad1.rightTriggerWasReleased()) {
             shooter.setPower(0);
         }
+        //eject shooter
+        if(gamepad1.rightBumperWasPressed() ) {
+            shooter.setPower(-shootSpeed);
+        } else if (gamepad1.rightBumperWasReleased()) {
+            shooter.setPower(0);
+        }
+
         //collector
         if(gamepad1.leftTriggerWasPressed() ) {
             shooter.setPower(collectSpeed);
         } else if (gamepad1.leftTriggerWasReleased()) {
             shooter.setPower(0);
         }
+        //eject collector
+        if(gamepad1.leftBumperWasPressed() ) {
+            shooter.setPower(-collectSpeed);
+        } else if (gamepad1.leftBumperWasReleased()) {
+            shooter.setPower(0);
+        }
+
+
+        //go to park
+
 
 
     }
