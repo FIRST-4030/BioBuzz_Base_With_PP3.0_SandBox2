@@ -8,6 +8,13 @@ import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import static org.firstinspires.ftc.teamcode.Poses.collectEndPoint;
+import static org.firstinspires.ftc.teamcode.Poses.collectStartPoint;
+import static org.firstinspires.ftc.teamcode.Poses.parkPointEnd;
+import static org.firstinspires.ftc.teamcode.Poses.parkPointStart;
+import static org.firstinspires.ftc.teamcode.Poses.shootPoint;
+import static org.firstinspires.ftc.teamcode.Poses.start;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
@@ -18,6 +25,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.teamcode.Poses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous
@@ -34,12 +42,6 @@ public class FionasMoveToShootPark extends OpMode
     // our poses
     /*p.of(x, y, heading);
 So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 degrees. */
-    private final Pose start = poseFactory.of(55, 9, 90);
-    private final Pose shootPoint = poseFactory.of(55, 30, 90);
-    private final Pose collectStartPoint = poseFactory.of(9, 29, 270);
-    private final Pose collectEndPoint = poseFactory.of(9, 12, 270);
-    private final Pose parkPointStart = poseFactory.of(9, 70, 90);
-    private final Pose parkPointEnd = poseFactory.of(9, 90, 90);
 
 
     public Path toShooter() {
