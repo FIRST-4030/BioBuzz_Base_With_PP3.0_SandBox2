@@ -32,9 +32,18 @@ package org.firstinspires.ftc.teamcode.OpModes;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
+import static org.firstinspires.ftc.teamcode.Poses.start;
+import static org.firstinspires.ftc.teamcode.Poses.startBlueAudience;
+import static org.firstinspires.ftc.teamcode.Poses.startBlueScoring;
+import static org.firstinspires.ftc.teamcode.Poses.startRedAudience;
+import static org.firstinspires.ftc.teamcode.Poses.startRedScoring;
+
+import android.annotation.SuppressLint;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -73,8 +82,11 @@ public class FionasTele extends OpMode
     private DcMotor shooter;
     private ControlHub controlHub;
     private Follower follower;
-    double shootSpeed =.2;
-    double collectSpeed = -0.2;
+    private double shootSpeed =.2;
+    private double collectSpeed = -0.2;
+    private Limelight.HiveCell currentHiveCell;
+    private Pose starterPose;
+
 
     /*
      * Code to run ONCE when the driver hits INIT
@@ -87,8 +99,15 @@ public class FionasTele extends OpMode
         chassis = new Chassis(hardwareMap);
         limelight = new Limelight(hardwareMap);
         follower = controlHub.createRobotSpecificFollower();
+
+
         Scheduler.reset();
-        schedule(infinite(follower::update));
+        schedule(
+                limelight.periodic(),
+                infinite(follower::update)
+
+        );
+
     }
 
     /*
@@ -97,26 +116,67 @@ public class FionasTele extends OpMode
     @Override
     public void init_loop() {
         controlHub.processBotIdentificationTelemetry(telemetry);
-        Blackboard.initLoopProcess(telemetry, gamepad1);
+        telemetry.addLine("Press Y for Blue Audience");
+        telemetry.addLine("Press B for Red Audience");
+        telemetry.addLine("Press A for Red  Scoring");
+        telemetry.addLine("Press X for Blue Scoring");
+        if(gamepad1.yWasReleased())
+        {
+            limelight.setPipeline(Limelight.BLUE_AUDIENCE_PIPELINE);
+            currentHiveCell = Limelight.HiveCell.BLUE_AUDIENCE;
+            starterPose = startBlueAudience;
+        }
+        if(gamepad1.bWasReleased())
+        {
+            limelight.setPipeline(Limelight.RED_AUDIENCE_PIPELINE);
+            currentHiveCell = Limelight.HiveCell.RED_AUDIENCE;
+            starterPose = startRedAudience;
+        }
+        if(gamepad1.aWasReleased())
+        {
+            limelight.setPipeline(Limelight.RED_SCORING_PIPELINE);
+            currentHiveCell = Limelight.HiveCell.RED_SCORING;
+            starterPose = startRedScoring;
+        }
+        if(gamepad1.xWasReleased())
+        {
+            limelight.setPipeline(Limelight.BLUE_SCORING_PIPELINE);
+            currentHiveCell = Limelight.HiveCell.BLUE_SCORING;
+            starterPose = startBlueScoring;
+        }
+        telemetry.addData("Current Pipeline:", limelight.getCurrentPipelineName());
+        telemetry.update();
         Scheduler.execute();
+
+       // Blackboard.initLoopProcess(telemetry, gamepad1);
+
 
     }
 
-    /*
-     * Code to run ONCE when the driver hits START
-     */
+
     @Override
     public void start() {
+        follower.setPose(starterPose);
+
 
     }
 
     /*
      * Code to run REPEATEDLY after the driver hits START but before they hit STOP
      */
+    @SuppressLint("DefaultLocale")
     @Override
     public void loop() {
         handleControls();
         arcadeDrive(gamepad1);
+        telemetry.addData("PipeLine name:", limelight.getCurrentPipelineName());
+        telemetry.addData("Can see tags:", limelight.canSeeHiveCell(currentHiveCell));
+
+        Pose pose = follower.pose();
+        telemetry.addLine(String.format("X: %5.2f, Y: %5.2f, Heading: %5.2f", pose.x(), pose.y(), Math.toDegrees(pose.heading())));
+        telemetry.update();
+      //  Pose limelightPose = limelight.();
+      //  follower.setPose(limelightPose);
         Scheduler.execute();
     }
 

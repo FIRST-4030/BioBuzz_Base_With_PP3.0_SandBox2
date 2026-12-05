@@ -104,11 +104,11 @@ public class Limelight {
             case RED_SCORING_PIPELINE:
                 return "RED SCORING";
             case BLUE_AUDIENCE_PIPELINE:
-                return "BLUE_AUDIENCE";
+                return "BLUE AUDIENCE";
             case BLUE_SCORING_PIPELINE:
-                return "BLUE_SCORING";
+                return "BLUE SCORING";
             case ALL_HIVES_PIPELINE:
-                return "ALL_HIVES";
+                return "ALL HIVES";
             default:
                 return "Unnamed pipeline";
         }

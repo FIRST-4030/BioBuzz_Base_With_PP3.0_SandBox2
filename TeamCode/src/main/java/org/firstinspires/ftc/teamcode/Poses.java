@@ -22,7 +22,15 @@ public class Poses {
     private static final PoseFactory poseFactory = PoseFactory.degrees();
     public static final Pose nearGardenPark = poseFactory.of(12, 96, 90);
 
-    public static final Pose start = poseFactory.of(55, 9, 90);
+    public static Pose start = poseFactory.of(55, 9, 90);
+
+    public static Pose startRedAudience = poseFactory.of(84, 136, 270);
+    public static Pose startBlueAudience = poseFactory.of(60, 136, 270);
+    public static Pose startRedScoring = poseFactory.of(84, 8, 90);
+    public static Pose startBlueScoring = poseFactory.of(60, 8, 90);
+
+
+
     public static Pose shootPoint = poseFactory.of(55, 30, 90);
     public static Pose collectStartPoint = poseFactory.of(9, 29, 270);
     public static Pose collectEndPoint = poseFactory.of(9, 12, 270);
