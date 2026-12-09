@@ -2,7 +2,10 @@ package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
+
+
 import com.pedropathing.ivy.Command;
+import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLStatus;
@@ -11,6 +14,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
@@ -52,12 +56,19 @@ public class Limelight {
     private static final double X_ERROR_THRESHOLD = 8;
     private static final double Y_ERROR_THRESHOLD = 8;
 
+
+    private double ty, tx, goalYaw, goalRange, target_height, camera_height, camera_angle;
+    private boolean isDataCurrent;
+    private final double METERS_TO_INCHES =39.3701;
+    private double currentY, currentX, currentYaw;
+
     // Used so that we only switch pipelines once the last requested pipeline has been successfully
     // switched to
     private int lastRequestedPipeline = -1;
     private final ElapsedTime timeSinceLastPipelineSwitch = new ElapsedTime();
-
-    public Limelight(HardwareMap hardwareMap) {
+    private Telemetry telemetry;
+    public Limelight(HardwareMap hardwareMap, Telemetry telemetry) {
+        this.telemetry = telemetry;
         limelight3A = hardwareMap.get(Limelight3A.class, "limelight");
         limelight3A.setPollRateHz(100); // This sets how often we ask Limelight for data (100 times per second)
         limelight3A.start(); // This tells Limelight to start looking!
@@ -292,31 +303,23 @@ public class Limelight {
 
         int leftID;
         int rightID;
-        if(current == HiveCell.RED_SCORING)
-        {
-            leftID =30;
-            rightID =33;
+        if (current == HiveCell.RED_SCORING) {
+            leftID = 30;
+            rightID = 33;
+
+        } else if (current == HiveCell.RED_AUDIENCE) {
+            leftID = 34;
+            rightID = 37;
+
+        } else if (current == HiveCell.BLUE_SCORING) {
+            leftID = 38;
+            rightID = 41;
+
+        } else if (current == HiveCell.BLUE_AUDIENCE) {
+            leftID = 44;
+            rightID = 37;
 
         }
-        else if(current == HiveCell.RED_AUDIENCE)
-        {
-            leftID =34;
-            rightID =37;
-
-        }
-        else if(current == HiveCell.BLUE_SCORING)
-        {
-            leftID =38;
-            rightID =41;
-
-        }
-        else if(current == HiveCell.BLUE_AUDIENCE)
-        {
-            leftID =44;
-            rightID =37;
-
-        }
-
 
 
 //        if (current.equals("Left")) {
@@ -366,34 +369,65 @@ public class Limelight {
 //                }
 //            }
 //        }
-//    }
+    }
 
-//    public boolean process() {
+    public boolean process() {
+
+
+        LLResult result = limelight3A.getLatestResult();
+        if (result != null && result.isValid()) {
+            Pose3D botPoseMT2 = result.getBotpose_MT2();
+
+            if (botPoseMT2 != null) {
+                currentX = botPoseMT2.getPosition().x * METERS_TO_INCHES; // Feet from field center
+                currentY = botPoseMT2.getPosition().y * METERS_TO_INCHES; // Feet from field center
+                currentYaw = botPoseMT2.getOrientation().getYaw(BNO055IMU.AngleUnit.DEGREES.toAngleUnit());
+
+                telemetry.addData("MT2 X (ft)", "%.3f", currentX);
+                telemetry.addData("MT2 Y (ft)", "%.3f", currentY);
+                telemetry.addData("MT2 Yaw (deg)", "%.1f", currentYaw);
+                telemetry.addData("Fidusial", result.getFiducialResults());
+                telemetry.addData("git ty", result.getTy());
+                telemetry.addData("getty tx", result.getTx());
+                telemetry.addData("gitty ta", result.getTa());
+
+
+            } else {
+                telemetry.addData("Status", "No AprilTag Detected");
+            }
+            return true;
+        } else {
+            return false;
+        }
+    }
+}
+
+
+//            LLResult result = limelight3A.getLatestResult();
+//            if (result != null && result.isValid()) {
+//                Pose3D botPose = result.getBotpose();
 //
-//        LLResult result = limelight.getLatestResult();
-//        if (result != null && result.isValid()) {
-//            Pose3D botPose = result.getBotpose();
+//                tx = result.getTx(); // How far left or right the target is (degrees)
+//                ty = result.getTy(); // How far up or down the target is (degrees)
 //
-//            tx = result.getTx(); // How far left or right the target is (degrees)
-//            ty = result.getTy(); // How far up or down the target is (degrees)
+//                double ta = result.getTa(); // How big the target looks (0%-100% of the image)
+//                if (botPose != null) {
 //
-//            double ta = result.getTa(); // How big the target looks (0%-100% of the image)
-//            if (botPose != null) {
+//                    goalYaw = botPose.getOrientation().getYaw();
+//                    goalRange = (target_height - camera_height) / (Math.tan(Math.toRadians(ty) + camera_angle));
 //
-//                goalYaw = botPose.getOrientation().getYaw();
-//                goalRange = (target_height - camera_height) / (Math.tan(Math.toRadians(ty)+camera_angle));
-//
-//                isDataCurrent = true;
-//            } else {
-//                isDataCurrent = false;
-//            }
+//                    isDataCurrent = true;
+//                } else {
+//                    isDataCurrent = false;
+//                }
 //
 ////            telemetry.addData("pipeline", result.getPipelineIndex());
 ////            telemetry.addData("limelight Range", goalRange);
-//        } else {
-//            isDataCurrent = false;
+//            } else {
+//                isDataCurrent = false;
 ////            telemetry.addData("Limelight", "No Targets");
+//            }
+//            return isDataCurrent;
 //        }
-//        return isDataCurrent;
-    }
-   }
+
+

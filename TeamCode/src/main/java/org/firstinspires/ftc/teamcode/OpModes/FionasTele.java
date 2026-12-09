@@ -33,6 +33,7 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
 
+import static org.firstinspires.ftc.teamcode.AllianceStorage.getAlliance;
 import static org.firstinspires.ftc.teamcode.Poses.start;
 import static org.firstinspires.ftc.teamcode.Poses.startBlueAudience;
 import static org.firstinspires.ftc.teamcode.Poses.startBlueScoring;
@@ -57,7 +58,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.AllianceStorage;
-import org.firstinspires.ftc.teamcode.Blackboard;
+
 import org.firstinspires.ftc.teamcode.Chassis;
 import org.firstinspires.ftc.teamcode.Limelight;
 import org.firstinspires.ftc.teamcode.UtilOpModes.ControlHub;
@@ -105,7 +106,7 @@ public class FionasTele extends OpMode
         controlHub = new ControlHub(hardwareMap);
         imu = hardwareMap.get(IMU.class, "imu");
         chassis = new Chassis(hardwareMap);
-        limelight = new Limelight(hardwareMap);
+        limelight = new Limelight(hardwareMap, telemetry);
         follower = controlHub.createRobotSpecificFollower();
 
 
@@ -124,37 +125,19 @@ public class FionasTele extends OpMode
     @Override
     public void init_loop() {
         controlHub.processBotIdentificationTelemetry(telemetry);
-        telemetry.addLine("Press Y for Blue Audience");
-        telemetry.addLine("Press B for Red Audience");
-        telemetry.addLine("Press A for Red  Scoring");
-        telemetry.addLine("Press X for Blue Scoring");
-        if(gamepad1.yWasReleased())
-        {
-            limelight.setPipeline(Limelight.BLUE_AUDIENCE_PIPELINE);
-            currentHiveCell = Limelight.HiveCell.BLUE_AUDIENCE;
-            starterPose = startBlueAudience;
-        }
-        if(gamepad1.bWasReleased())
-        {
-            limelight.setPipeline(Limelight.RED_AUDIENCE_PIPELINE);
-            currentHiveCell = Limelight.HiveCell.RED_AUDIENCE;
-            starterPose = startRedAudience;
-        }
-        if(gamepad1.aWasReleased())
-        {
-            limelight.setPipeline(Limelight.RED_SCORING_PIPELINE);
-            currentHiveCell = Limelight.HiveCell.RED_SCORING;
-            starterPose = startRedScoring;
-        }
-        if(gamepad1.xWasReleased())
-        {
-            limelight.setPipeline(Limelight.BLUE_SCORING_PIPELINE);
-            currentHiveCell = Limelight.HiveCell.BLUE_SCORING;
-            starterPose = startBlueScoring;
-        }
-        limelight.getTagLocations(currentHiveCell, imu);
+
+
+
         AllianceStorage.initLoopProcess(telemetry,gamepad1);
 //        telemetry.addData("Current Pipeline:", limelight.getCurrentPipelineName());
+        if(AllianceStorage.getAlliance().equals(AllianceStorage.Alliance.RED)) {
+            limelight.setPipeline(Limelight.RED_BOTH_PIPELINE);
+        }
+
+        if(AllianceStorage.getAlliance().equals(AllianceStorage.Alliance.BLUE))
+        {
+            limelight.setPipeline(Limelight.BLUE_BOTH_PIPELINE);
+        }
         telemetry.update();
         Scheduler.execute();
 
@@ -166,7 +149,7 @@ public class FionasTele extends OpMode
 
     @Override
     public void start() {
-        follower.setPose(starterPose);
+
 
 
     }
@@ -180,7 +163,8 @@ public class FionasTele extends OpMode
         handleControls();
         arcadeDrive(gamepad1);
         telemetry.addData("PipeLine name:", limelight.getCurrentPipelineName());
-        telemetry.addData("Can see tags:", limelight.canSeeHiveCell(currentHiveCell));
+        limelight.process();
+
 
 
         Pose pose = follower.pose();

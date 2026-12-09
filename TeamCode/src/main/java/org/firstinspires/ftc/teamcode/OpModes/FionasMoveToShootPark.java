@@ -14,6 +14,10 @@ import static org.firstinspires.ftc.teamcode.Poses.parkPointEnd;
 import static org.firstinspires.ftc.teamcode.Poses.parkPointStart;
 import static org.firstinspires.ftc.teamcode.Poses.shootPoint;
 import static org.firstinspires.ftc.teamcode.Poses.start;
+import static org.firstinspires.ftc.teamcode.Poses.startBlueAudience;
+import static org.firstinspires.ftc.teamcode.Poses.startBlueScoring;
+import static org.firstinspires.ftc.teamcode.Poses.startRedAudience;
+import static org.firstinspires.ftc.teamcode.Poses.startRedScoring;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -25,6 +29,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.teamcode.AllianceStorage;
+import org.firstinspires.ftc.teamcode.Limelight;
 import org.firstinspires.ftc.teamcode.Poses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -130,6 +136,40 @@ So startPose is at (24, 24) facing 0 degrees, and park is at (48, 48) facing 90 
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+//        controlHub.processBotIdentificationTelemetry(telemetry);
+//        telemetry.addLine("Press Y for Blue Audience");
+//        telemetry.addLine("Press B for Red Audience");
+//        telemetry.addLine("Press A for Red  Scoring");
+//        telemetry.addLine("Press X for Blue Scoring");
+//        if(gamepad1.yWasReleased())
+//        {
+//            limelight.setPipeline(Limelight.BLUE_AUDIENCE_PIPELINE);
+//            currentHiveCell = Limelight.HiveCell.BLUE_AUDIENCE;
+//            starterPose = startBlueAudience;
+//        }
+//        if(gamepad1.bWasReleased())
+//        {
+//            limelight.setPipeline(Limelight.RED_AUDIENCE_PIPELINE);
+//            currentHiveCell = Limelight.HiveCell.RED_AUDIENCE;
+//            starterPose = startRedAudience;
+//        }
+//        if(gamepad1.aWasReleased())
+//        {
+//            limelight.setPipeline(Limelight.RED_SCORING_PIPELINE);
+//            currentHiveCell = Limelight.HiveCell.RED_SCORING;
+//            starterPose = startRedScoring;
+//        }
+//        if(gamepad1.xWasReleased())
+//        {
+//            limelight.setPipeline(Limelight.BLUE_SCORING_PIPELINE);
+//            currentHiveCell = Limelight.HiveCell.BLUE_SCORING;
+//            starterPose = startBlueScoring;
+//        }
+//        limelight.getTagLocations(currentHiveCell, imu);
+//        AllianceStorage.initLoopProcess(telemetry,gamepad1);
+////        telemetry.addData("Current Pipeline:", limelight.getCurrentPipelineName());
+//        telemetry.update();
+//        Scheduler.execute();
     }
     @Override
     public void start()
