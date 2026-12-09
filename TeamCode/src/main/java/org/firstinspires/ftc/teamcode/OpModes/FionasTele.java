@@ -32,6 +32,7 @@ package org.firstinspires.ftc.teamcode.OpModes;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
+
 import static org.firstinspires.ftc.teamcode.Poses.start;
 import static org.firstinspires.ftc.teamcode.Poses.startBlueAudience;
 import static org.firstinspires.ftc.teamcode.Poses.startBlueScoring;
@@ -44,6 +45,8 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -51,10 +54,15 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Blackboard;
 import org.firstinspires.ftc.teamcode.Chassis;
 import org.firstinspires.ftc.teamcode.Limelight;
 import org.firstinspires.ftc.teamcode.UtilOpModes.ControlHub;
+
+import java.util.List;
 
 /*
  * This file contains an example of an iterative (Non-Linear) "OpMode".
@@ -144,7 +152,9 @@ public class FionasTele extends OpMode
             currentHiveCell = Limelight.HiveCell.BLUE_SCORING;
             starterPose = startBlueScoring;
         }
-        telemetry.addData("Current Pipeline:", limelight.getCurrentPipelineName());
+        limelight.getTagLocations(currentHiveCell, imu);
+        AllianceStorage.initLoopProcess(telemetry,gamepad1);
+//        telemetry.addData("Current Pipeline:", limelight.getCurrentPipelineName());
         telemetry.update();
         Scheduler.execute();
 
@@ -171,6 +181,7 @@ public class FionasTele extends OpMode
         arcadeDrive(gamepad1);
         telemetry.addData("PipeLine name:", limelight.getCurrentPipelineName());
         telemetry.addData("Can see tags:", limelight.canSeeHiveCell(currentHiveCell));
+
 
         Pose pose = follower.pose();
         telemetry.addLine(String.format("X: %5.2f, Y: %5.2f, Heading: %5.2f", pose.x(), pose.y(), Math.toDegrees(pose.heading())));
@@ -223,7 +234,6 @@ public class FionasTele extends OpMode
 
 
         //go to park
-
 
 
     }

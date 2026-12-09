@@ -8,7 +8,11 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -281,4 +285,115 @@ public class Limelight {
     public Command periodic() {
         return infinite(this::updateData);
     }
-}
+
+    public void getTagLocations(HiveCell current, IMU imu) {
+        LLResult result;
+        YawPitchRollAngles orientation;
+
+        int leftID;
+        int rightID;
+        if(current == HiveCell.RED_SCORING)
+        {
+            leftID =30;
+            rightID =33;
+
+        }
+        else if(current == HiveCell.RED_AUDIENCE)
+        {
+            leftID =34;
+            rightID =37;
+
+        }
+        else if(current == HiveCell.BLUE_SCORING)
+        {
+            leftID =38;
+            rightID =41;
+
+        }
+        else if(current == HiveCell.BLUE_AUDIENCE)
+        {
+            leftID =44;
+            rightID =37;
+
+        }
+
+
+
+//        if (current.equals("Left")) {
+//            limelight3A.pipelineSwitch(1);
+//
+//            orientation = imu.getRobotYawPitchRollAngles();
+//            limelight3A.updateRobotOrientation(orientation.getYaw());
+//
+//            result = limelight3A.getLatestResult();
+//            List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
+//
+//            for (LLResultTypes.FiducialResult fiducial : fiducials) {
+//                int tagId = fiducial.getFiducialId();
+//                if (tagId == 24) {
+//                    Pose3D botposeRedMT2 = result.getBotpose_MT2();
+//                    redSideXMT2 = botposeRedMT2.getPosition().x;
+//                    redSideYMT2 = botposeRedMT2.getPosition().y;
+//                    Pose3D botposeRed = result.getBotpose();
+//                    redSideX = botposeRed.getPosition().x;
+//                    redSideY = botposeRed.getPosition().y;
+////                    telemetry.addLine(String.format("Red: xMT2=%6.2f, yMT2=%6.2f",redSideXMT2,redSideYMT2));
+////                    telemetry.addLine(String.format("     x=%6.2f, y=%6.2f",redSideX,redSideY));
+//                }
+//            }
+//        }
+//
+//        if (color.equals("Right")) {
+//            limelight3A.pipelineSwitch(5);
+//
+//            orientation = imu.getRobotYawPitchRollAngles();
+//            limelight3A.updateRobotOrientation(orientation.getYaw());
+//
+//            result = limelight3A.getLatestResult();
+//            List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
+//
+//            for (LLResultTypes.FiducialResult fiducial : fiducials) {
+//                int tagId = fiducial.getFiducialId();
+//                if (tagId == 20) {
+//                    Pose3D botposeBlueMT2 = result.getBotpose_MT2();
+//                    blueSideXMT2 = botposeBlueMT2.getPosition().x;
+//                    blueSideYMT2 = botposeBlueMT2.getPosition().y;
+//                    Pose3D botposeBlue = result.getBotpose();
+//                    blueSideX = botposeBlue.getPosition().x;
+//                    blueSideY = botposeBlue.getPosition().y;
+////                    telemetry.addLine(String.format("Blue: xMT2=%6.2f, yMT2=%6.2f",blueSideXMT2,blueSideYMT2));
+////                    telemetry.addLine(String.format("      x=%6.2f, y=%6.2f",blueSideX,blueSideY));
+//                }
+//            }
+//        }
+//    }
+
+//    public boolean process() {
+//
+//        LLResult result = limelight.getLatestResult();
+//        if (result != null && result.isValid()) {
+//            Pose3D botPose = result.getBotpose();
+//
+//            tx = result.getTx(); // How far left or right the target is (degrees)
+//            ty = result.getTy(); // How far up or down the target is (degrees)
+//
+//            double ta = result.getTa(); // How big the target looks (0%-100% of the image)
+//            if (botPose != null) {
+//
+//                goalYaw = botPose.getOrientation().getYaw();
+//                goalRange = (target_height - camera_height) / (Math.tan(Math.toRadians(ty)+camera_angle));
+//
+//                isDataCurrent = true;
+//            } else {
+//                isDataCurrent = false;
+//            }
+//
+////            telemetry.addData("pipeline", result.getPipelineIndex());
+////            telemetry.addData("limelight Range", goalRange);
+//        } else {
+//            isDataCurrent = false;
+////            telemetry.addData("Limelight", "No Targets");
+//        }
+//        return isDataCurrent;
+    }
+   }

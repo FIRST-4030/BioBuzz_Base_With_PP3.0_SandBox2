@@ -29,17 +29,17 @@ public class AllianceStorage {
      * @param gamepad The gamepad that should be used to adjust values.
      */
     public static void initLoopProcess(Telemetry telemetry, Gamepad gamepad) {
-        telemetry.addLine("--- BLACKBOARD ---");
+
         telemetry.addData("Alliance", AllianceStorage.getAlliance());
-        telemetry.addLine("^^^ RB + X: Blue,  RB + B: Red ^^^");
+        telemetry.addLine("^^^ LB : Blue,  RB : Red ^^^");
         telemetry.addLine();
 
-        if (gamepad.right_bumper) {
-            if (gamepad.xWasPressed()) {
+        if (gamepad.leftBumperWasReleased()) {
                 AllianceStorage.setAlliance(Alliance.BLUE);
-            } else if (gamepad.bWasPressed()) {
+            }
+        else if (gamepad.rightBumperWasReleased()) {
                 AllianceStorage.setAlliance(Alliance.RED);
             }
-        }
+
     }
 }
