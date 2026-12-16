@@ -12,6 +12,7 @@ import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
+
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -56,11 +57,15 @@ public class Limelight {
     private static final double X_ERROR_THRESHOLD = 8;
     private static final double Y_ERROR_THRESHOLD = 8;
 
+    private boolean isTagVisible;
+    private boolean isTagInRange;
 
     private double ty, tx, goalYaw, goalRange, target_height, camera_height, camera_angle;
     private boolean isDataCurrent;
     private final double METERS_TO_INCHES =39.3701;
     private double currentY, currentX, currentYaw;
+
+
 
     // Used so that we only switch pipelines once the last requested pipeline has been successfully
     // switched to
@@ -322,6 +327,7 @@ public class Limelight {
         }
 
 
+
 //        if (current.equals("Left")) {
 //            limelight3A.pipelineSwitch(1);
 //
@@ -371,36 +377,63 @@ public class Limelight {
 //        }
     }
 
-    public boolean process() {
-
-
+    public void process()
+    {
         LLResult result = limelight3A.getLatestResult();
-        if (result != null && result.isValid()) {
-            Pose3D botPoseMT2 = result.getBotpose_MT2();
+        telemetry.addData("Valid:", result.isValid());
+        if(result.isValid())
+        {
+            telemetry.addData("MT2 X (ft)", "%.3f", currentX);
+            telemetry.addData("MT2 Y (ft)", "%.3f", currentY);
+            telemetry.addData("MT2 Yaw (deg)", "%.1f", currentYaw);
+            telemetry.addData("Fidusial", result.getFiducialResults());
+            telemetry.addData("git ty", result.getTy());
+            telemetry.addData("getty tx", result.getTx());
+            telemetry.addData("gitty ta", result.getTa());
 
-            if (botPoseMT2 != null) {
-                currentX = botPoseMT2.getPosition().x * METERS_TO_INCHES; // Feet from field center
-                currentY = botPoseMT2.getPosition().y * METERS_TO_INCHES; // Feet from field center
-                currentYaw = botPoseMT2.getOrientation().getYaw(BNO055IMU.AngleUnit.DEGREES.toAngleUnit());
+            List<LLResultTypes.FiducialResult> tags = result.getFiducialResults();
+            for(LLResultTypes.FiducialResult tag : tags)
+            {
 
-                telemetry.addData("MT2 X (ft)", "%.3f", currentX);
-                telemetry.addData("MT2 Y (ft)", "%.3f", currentY);
-                telemetry.addData("MT2 Yaw (deg)", "%.1f", currentYaw);
-                telemetry.addData("Fidusial", result.getFiducialResults());
-                telemetry.addData("git ty", result.getTy());
-                telemetry.addData("getty tx", result.getTx());
-                telemetry.addData("gitty ta", result.getTa());
+                telemetry.addData("git fid ID", tag.getFiducialId());
+                telemetry.addData("getty camera", tag.getCameraPoseTargetSpace());
+                telemetry.addData("gitty area", tag.getTargetArea());
 
-
-            } else {
-                telemetry.addData("Status", "No AprilTag Detected");
             }
-            return true;
-        } else {
-            return false;
         }
+
     }
-}
+
+//    public boolean process() {
+//
+//
+//        LLResult result = limelight3A.getLatestResult();
+//        if (result != null && result.isValid()) {
+//            Pose3D botPoseMT2 = result.getBotpose_MT2();
+//
+//            if (botPoseMT2 != null) {
+//                currentX = botPoseMT2.getPosition().x * METERS_TO_INCHES; // Feet from field center
+//                currentY = botPoseMT2.getPosition().y * METERS_TO_INCHES; // Feet from field center
+//                currentYaw = botPoseMT2.getOrientation().getYaw(BNO055IMU.AngleUnit.DEGREES.toAngleUnit());
+//
+//                telemetry.addData("MT2 X (ft)", "%.3f", currentX);
+//                telemetry.addData("MT2 Y (ft)", "%.3f", currentY);
+//                telemetry.addData("MT2 Yaw (deg)", "%.1f", currentYaw);
+//                telemetry.addData("Fidusial", result.getFiducialResults());
+//                telemetry.addData("git ty", result.getTy());
+//                telemetry.addData("getty tx", result.getTx());
+//                telemetry.addData("gitty ta", result.getTa());
+//
+//
+//            } else {
+//                telemetry.addData("Status", "No AprilTag Detected");
+//            }
+//            return true;
+//        } else {
+//            return false;
+//        }
+//    }
+//}
 
 
 //            LLResult result = limelight3A.getLatestResult();
@@ -428,6 +461,6 @@ public class Limelight {
 ////            telemetry.addData("Limelight", "No Targets");
 //            }
 //            return isDataCurrent;
-//        }
+        }
 
 

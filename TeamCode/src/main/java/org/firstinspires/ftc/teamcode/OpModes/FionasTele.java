@@ -53,6 +53,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
@@ -89,12 +90,16 @@ public class FionasTele extends OpMode
     public Limelight limelight;
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor shooter;
+
+    private Servo indicator;
     private ControlHub controlHub;
     private Follower follower;
     private double shootSpeed =.2;
     private double collectSpeed = -0.2;
     private Limelight.HiveCell currentHiveCell;
     private Pose starterPose;
+
+
 
 
     /*
@@ -105,9 +110,12 @@ public class FionasTele extends OpMode
         shooter = hardwareMap.get(DcMotor .class, "shooter");
         controlHub = new ControlHub(hardwareMap);
         imu = hardwareMap.get(IMU.class, "imu");
+        indicator = hardwareMap.get(Servo.class, "indicator");
         chassis = new Chassis(hardwareMap);
         limelight = new Limelight(hardwareMap, telemetry);
+
         follower = controlHub.createRobotSpecificFollower();
+
 
 
         Scheduler.reset();
