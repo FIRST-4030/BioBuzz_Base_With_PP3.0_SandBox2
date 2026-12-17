@@ -97,7 +97,7 @@ public class FionasTele extends OpMode
     private double shootSpeed =.2;
     private double collectSpeed = -0.2;
     private Limelight.HiveCell currentHiveCell;
-    private Pose starterPose;
+    private Pose starterPose = new Pose(72, 72, 0);
 
 
 
@@ -130,14 +130,15 @@ public class FionasTele extends OpMode
     /*
      * Code to run REPEATEDLY after the driver hits INIT, but before they hit START
      */
+    @SuppressLint("DefaultLocale")
     @Override
     public void init_loop() {
         controlHub.processBotIdentificationTelemetry(telemetry);
 
-
+        telemetry.addLine(String.format("Init Loop: Pose X: %5.2f,Pose  Y: %5.2f,Pose Heading: %5.2f", follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading())));
 
         AllianceStorage.initLoopProcess(telemetry,gamepad1);
-//        telemetry.addData("Current Pipeline:", limelight.getCurrentPipelineName());
+        telemetry.addData("Current Pipeline:", limelight.getCurrentPipelineName());
         if(AllianceStorage.getAlliance().equals(AllianceStorage.Alliance.RED)) {
             limelight.setPipeline(Limelight.RED_BOTH_PIPELINE);
         }
@@ -149,7 +150,7 @@ public class FionasTele extends OpMode
         telemetry.update();
         Scheduler.execute();
 
-       // Blackboard.initLoopProcess(telemetry, gamepad1);
+
 
 
     }
@@ -168,15 +169,20 @@ public class FionasTele extends OpMode
     @SuppressLint("DefaultLocale")
     @Override
     public void loop() {
-        handleControls();
+        try {
+            handleControls();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
         arcadeDrive(gamepad1);
         telemetry.addData("PipeLine name:", limelight.getCurrentPipelineName());
         limelight.process();
 
 
 
-        Pose pose = follower.pose();
-        telemetry.addLine(String.format("X: %5.2f, Y: %5.2f, Heading: %5.2f", pose.x(), pose.y(), Math.toDegrees(pose.heading())));
+
+        telemetry.addLine(String.format("Run Loop: Pose X: %5.2f,Pose  Y: %5.2f,Pose  Heading: %5.2f", follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading())));
         telemetry.update();
       //  Pose limelightPose = limelight.();
       //  follower.setPose(limelightPose);
@@ -195,8 +201,7 @@ public class FionasTele extends OpMode
                 -gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
     }
 
-    public void handleControls()
-    {
+    public void handleControls() throws InterruptedException {
         //else if statement used to prevent inteference with other functions
         //shooter
         if(gamepad1.rightTriggerWasPressed() ) {
@@ -224,10 +229,19 @@ public class FionasTele extends OpMode
             shooter.setPower(0);
         }
 
-
+        if(gamepad1.rightBumperWasReleased() && gamepad1.leftTriggerWasReleased())
+        {
+            imu.resetYaw();
+            follower.setPose(starterPose);
+            telemetry.addLine(String.format("Emergency: Pose X: %5.2f,Pose  Y: %5.2f,Pose  Heading: %5.2f", follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading())));
+            telemetry.update();
+            wait(5000);
+        }
         //go to park
 
 
     }
+
+
 
 }

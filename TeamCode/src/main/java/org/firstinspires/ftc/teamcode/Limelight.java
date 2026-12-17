@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
 
+import android.annotation.SuppressLint;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.bosch.BNO055IMU;
@@ -377,27 +378,40 @@ public class Limelight {
 //        }
     }
 
+    public double makeInchesAndPedro(double meters)
+    {
+        return meters*39.3701 +72;
+    }
+    public double makeInches(double meters)
+    {
+        return meters*39.3701;
+    }
+
+    @SuppressLint("DefaultLocale")
     public void process()
     {
         LLResult result = limelight3A.getLatestResult();
         telemetry.addData("Valid:", result.isValid());
         if(result.isValid())
         {
-            telemetry.addData("MT2 X (ft)", "%.3f", currentX);
-            telemetry.addData("MT2 Y (ft)", "%.3f", currentY);
-            telemetry.addData("MT2 Yaw (deg)", "%.1f", currentYaw);
-            telemetry.addData("Fidusial", result.getFiducialResults());
-            telemetry.addData("git ty", result.getTy());
-            telemetry.addData("getty tx", result.getTx());
-            telemetry.addData("gitty ta", result.getTa());
 
+//            telemetry.addData("MT2 X (ft)", "%.3f", currentX);
+//            telemetry.addData("MT2 Y (ft)", "%.3f", currentY);
+//            telemetry.addData("MT2 Yaw (deg)", "%.1f", currentYaw);
+//            telemetry.addData("Fidusial", result.getFiducialResults());
+//            telemetry.addData("git ty", result.getTy());
+//            telemetry.addData("getty tx", result.getTx());
+//            telemetry.addData("gitty ta", result.getTa());
+
+            telemetry.addLine(String.format("X: %5.2f, Y: %5.2f, Heading: %5.2f", makeInches(result.getBotpose_MT2().getPosition().x), makeInches(result.getBotpose_MT2().getPosition().y), makeInches(result.getBotpose_MT2().getPosition().z)));
             List<LLResultTypes.FiducialResult> tags = result.getFiducialResults();
+
             for(LLResultTypes.FiducialResult tag : tags)
             {
-
-                telemetry.addData("git fid ID", tag.getFiducialId());
-                telemetry.addData("getty camera", tag.getCameraPoseTargetSpace());
-                telemetry.addData("gitty area", tag.getTargetArea());
+               // telemetry.addLine(String.format("X: %5.2f, Y: %5.2f, Heading: %5.2f", makeInchesAndPedro(tag.getRobotPoseFieldSpace().getPosition().x), makeInchesAndPedro(tag.getRobotPoseFieldSpace().getPosition().y), makeInchesAndPedro(tag.getRobotPoseFieldSpace().getPosition().z)));
+//                telemetry.addData("git fid ID", tag.getFiducialId());
+//                telemetry.addData("getty camera", tag.getCameraPoseTargetSpace());
+//                telemetry.addData("gitty area", tag.getTargetArea());
 
             }
         }
